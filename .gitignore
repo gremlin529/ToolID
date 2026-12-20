@@ -1,0 +1,4 @@
+# Ignore every file or folder whose name starts with "." (e.g. macOS ._ files)
+.*
+# ...but keep this file tracked
+!.gitignore
