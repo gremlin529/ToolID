@@ -27,7 +27,7 @@
 
 local GADGET_TITLE = "Tool ID"
 -- Version shown in the gadget. MakeRelease.ps1 stamps both of these in the
--- released copy; only change the version when Raman says to (e.g. "1.12" is fine).
+-- released copy; only change the version when Gremlin says to (e.g. "1.12" is fine).
 G_version = "1.0"
 G_subVersion = ""
 
@@ -581,10 +581,11 @@ end
 -------------------------------------------------------------------------------
 -- apply step
 --
--- The Assign button does NOT use a LuaButton callback (that never fired in
--- VCarve). The page sets the hidden "Action" field to "assign" and presses the
--- hidden OK button, which closes the dialog; main() then applies the numbers
--- and shows a short confirmation (Done.htm).
+-- The Assign button does NOT use a LuaButton callback (the first version's
+-- callback didn't fire; a designated OK button is the dependable route).
+-- The page sets the hidden "Action" field to "assign" and presses the hidden
+-- OK button, which closes the dialog; main() then applies the numbers and
+-- shows a short confirmation (Done.htm).
 --
 -- No toolpath recalculation is needed: the tool number only goes into the
 -- post-processed file (tool change), it does not change the toolpath itself.
