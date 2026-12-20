@@ -1,0 +1,10 @@
+{
+    "ModuleToCreate": "ToolID",
+    "MainLuaFile": "ToolID.lua",
+    "MainHTMLFile": "ToolID.htm",
+    "AppendVersionToFileNames": false,
+    "FilesToRelease": [
+        "Done.htm",
+        "MeasureScreen.htm"
+    ]
+}

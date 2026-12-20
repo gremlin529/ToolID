@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta charset="utf-8">
+<title>Tool ID</title>
+<style>
+html, body { height: 100%; margin: 0; padding: 0; }
+body { font-family: "Segoe UI", Arial, sans-serif; background: #f5f7fa; overflow: hidden; }
+</style>
+</head>
+<body>
+  <input type="hidden" id="Screen" name="Screen" value="">
+  <!-- Vectric binds OK by NAME. The page clicks it itself; it is visible only
+       so there is something to press if the auto-close ever fails. -->
+  <input id="ButtonOK" name="ButtonOK" type="button" value="OK"
+         style="position:absolute; left:6px; top:6px; font-size:11px;">
+<script type="text/javascript">
+// Runs once, on a machine the gadget has never sized. Reports
+// "<usable width>x<usable height>@<dpi scale>" and closes itself.
+function dpiScale() {
+  try {
+    if (screen.deviceXDPI && screen.deviceXDPI > 0) return screen.deviceXDPI / 96;
+  } catch (e) {}
+  try {
+    if (window.devicePixelRatio && window.devicePixelRatio > 0) return window.devicePixelRatio;
+  } catch (e2) {}
+  return 1;
+}
+setTimeout(function () {
+  try {
+    document.getElementById("Screen").value =
+      screen.availWidth + "x" + screen.availHeight + "@" + dpiScale().toFixed(2);
+  } catch (e) {}
+  var b = document.getElementById("ButtonOK");
+  if (b && b.click) b.click();
+}, 400);
+</script>
+</body>
+</html>

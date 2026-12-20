@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta charset="utf-8">
+<title>Tool ID</title>
+<style>
+/* Vectric's HTML_Dialog renders with Internet Explorer's engine (Trident):
+   px units only, ES5 JavaScript only, no flexbox. Everything sits in #Fit,
+   which is zoomed for the screen's DPI (see fit() below). */
+html, body { height: 100%; }
+body { margin: 0; padding: 0; overflow: hidden; background: #f5f7fa; color: #1f2933;
+       font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; }
+#Fit { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+#Fit * { box-sizing: border-box; }
+
+/* header */
+#Hdr { position: absolute; top: 0; left: 0; right: 0; height: 64px; padding: 12px 24px;
+       background: #ffffff; border-bottom: 1px solid #e4e7eb; }
+#Hdr h1 { margin: 0; font-size: 18px; font-weight: 600; color: #1f2933; }
+#Hdr .sub { margin-top: 2px; color: #7b8794; font-size: 12px; }
+#Zoom { position: absolute; right: 24px; top: 18px; }
+#Zoom button { width: 28px; height: 26px; border: 1px solid #cbd2d9; background: #fff;
+               color: #52606d; border-radius: 6px; font-size: 13px; cursor: pointer; padding: 0; }
+#Zoom button:hover { background: #f0f4f8; }
+#ZoomPct { display: inline-block; width: 46px; text-align: center; color: #7b8794; font-size: 12px; }
+
+/* scrolling body */
+#Body { position: absolute; top: 64px; bottom: 64px; left: 0; right: 0; overflow: auto;
+        padding: 18px 24px 12px 24px; }
+
+.card { display: inline-block; vertical-align: top; width: 170px; margin: 0 12px 12px 0;
+        padding: 12px 16px; background: #fff; border: 1px solid #e4e7eb; border-radius: 10px;
+        box-shadow: 0 1px 2px rgba(31,41,51,0.05); }
+.card .num { font-size: 26px; font-weight: 600; line-height: 30px; color: #1f2933; }
+.card .lbl { font-size: 12px; color: #7b8794; margin-top: 2px; }
+.card.warn { border-color: #f7c948; background: #fffbea; }
+.card.warn .num { color: #b44d12; }
+.card.ok { border-color: #a6e3c3; background: #effcf6; }
+.card.ok .num { color: #147d64; }
+
+.sheets { margin: 0 0 14px 0; }
+.sheets-lbl { color: #7b8794; font-size: 12px; margin-right: 8px; }
+.chip { display: inline-block; margin: 0 6px 4px 0; padding: 3px 10px; border-radius: 12px;
+        background: #e8eef5; color: #3e4c59; font-size: 12px; }
+.chip b { color: #1f2933; margin-left: 4px; }
+
+/* table */
+#TableCard { background: #fff; border: 1px solid #e4e7eb; border-radius: 10px; overflow: hidden;
+             box-shadow: 0 1px 2px rgba(31,41,51,0.05); }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 600; font-size: 11px; text-transform: uppercase;
+     letter-spacing: 0.4px; color: #7b8794; background: #f9fafb; padding: 10px 14px;
+     border-bottom: 1px solid #e4e7eb; }
+td { padding: 10px 14px; border-bottom: 1px solid #f0f2f5; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+tr.chg td { background: #fffbea; }
+tr.chg td.c-num { border-left: 3px solid #f0b429; padding-left: 11px; }
+.c-num { width: 170px; white-space: nowrap; }
+.c-dia { width: 100px; white-space: nowrap; color: #52606d; }
+.c-tp { width: 230px; }
+.c-sheet { width: 150px; color: #52606d; }
+.tname { font-weight: 600; color: #1f2933; }
+.ttype { font-size: 12px; color: #7b8794; margin-top: 1px; }
+.count { display: inline-block; min-width: 22px; padding: 1px 7px; border-radius: 10px;
+         background: #e8eef5; color: #3e4c59; font-size: 12px; text-align: center; }
+.tpnames { font-size: 12px; color: #7b8794; margin-top: 3px; }
+.pill { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 12px;
+        font-weight: 600; background: #e3f8ff; color: #0b69a3; }
+.pill.old { background: #f0f2f5; color: #9aa5b1; text-decoration: line-through; font-weight: 400; }
+.pill.none { background: #f0f2f5; color: #9aa5b1; font-weight: 400; }
+.pill.new { background: #f0b429; color: #ffffff; }
+.arrow { color: #b44d12; margin: 0 2px; }
+.empty { padding: 30px; text-align: center; color: #7b8794; }
+
+/* footer */
+#Bar { position: absolute; bottom: 0; left: 0; right: 0; height: 64px; padding: 14px 24px;
+       background: #ffffff; border-top: 1px solid #e4e7eb; }
+#StatusWrap { position: absolute; left: 24px; right: 360px; top: 14px; height: 36px;
+              line-height: 16px; overflow: hidden; }
+.status { display: inline-block; padding: 9px 12px; border-radius: 8px; font-size: 12px; }
+.status.warn { background: #fffbea; color: #8d2b0b; }
+.status.ok { background: #effcf6; color: #0c6b58; }
+.status.err { background: #ffeeee; color: #a61b1b; }
+.status.info { background: #f0f4f8; color: #52606d; }
+#Buttons { position: absolute; right: 24px; top: 14px; }
+.btn { height: 36px; padding: 0 18px; margin-left: 8px; border-radius: 8px; font-size: 13px;
+       font-family: "Segoe UI", Arial, sans-serif; cursor: pointer; }
+.btn.primary { background: #2680c2; border: 1px solid #186faf; color: #fff; font-weight: 600; }
+.btn.primary:hover { background: #186faf; }
+.btn.secondary { background: #fff; border: 1px solid #cbd2d9; color: #3e4c59; }
+.btn.secondary:hover { background: #f0f4f8; }
+.btn.primary[disabled], .btn.primary[disabled]:hover { background: #9fb3c8; border-color: #9fb3c8; cursor: default; }
+#Version { color: #9aa5b1; font-size: 11px; margin-left: 6px; }
+</style>
+</head>
+<body>
+<div id="Fit">
+  <div id="Hdr">
+    <h1>Tool numbers <span id="Version"></span></h1>
+    <div class="sub">Every toolpath on every sheet, grouped by the tool it uses.</div>
+    <div id="Zoom">
+      <button type="button" id="ZoomOut" title="Smaller">&#8722;</button><span id="ZoomPct">100%</span><button type="button" id="ZoomIn" title="Larger">+</button>
+    </div>
+  </div>
+
+  <div id="Body">
+    <div id="Summary"></div>
+    <div id="TableCard"><div id="ToolTable"></div></div>
+  </div>
+
+  <div id="Bar">
+    <div id="StatusWrap"><span id="Status"></span></div>
+    <div id="Buttons">
+      <input id="AssignButton" class="btn primary" type="button" value="Assign unique numbers">
+      <input id="ButtonCancel" name="ButtonCancel" class="btn secondary" type="button" value="Close">
+      <!-- Vectric binds OK by NAME. Kept off-screen: the Assign button sets
+           Action=assign and presses it, which hands control back to Lua. -->
+      <input id="ButtonOK" name="ButtonOK" type="button" value="OK"
+             style="position:absolute; left:-9999px; top:0; width:10px;">
+    </div>
+  </div>
+</div>
+
+<!-- Report fields: written by this page, read by ToolID.lua after the dialog closes. -->
+<input type="hidden" id="Screen" name="Screen" value="">
+<input type="hidden" id="WinSize" name="WinSize" value="">
+<input type="hidden" id="ZoomAdj" name="ZoomAdj" value="">
+<input type="hidden" id="CanAssign" name="CanAssign" value="">
+<input type="hidden" id="Action" name="Action" value="">
+
+<script type="text/javascript">
+// The page is drawn 1:1 in physical pixels, so it zooms itself by the
+// display's DPI scale (150% Windows scaling -> 1.5), times the user's own
+// adjustment from the -/+ buttons. If the window is narrower than the layout
+// needs, it zooms down further so nothing is cut off.
+var MIN_W = 760;          // narrowest layout, in CSS px at 100%
+var MIN_H = 420;
+var ZOOM_STEP = 0.1, ZOOM_MIN = 0.6, ZOOM_MAX = 2.0;
+var zoomAdj = 1, zoomReady = false;
+
+function el(id) { return document.getElementById(id); }
+
+function dpiScale() {
+  try {
+    if (screen.deviceXDPI && screen.deviceXDPI > 0) return screen.deviceXDPI / 96;
+  } catch (e) {}
+  try {
+    if (window.devicePixelRatio && window.devicePixelRatio > 0) return window.devicePixelRatio;
+  } catch (e2) {}
+  return 1;
+}
+
+function fit() {
+  var fitEl = el("Fit");
+  var w = document.body.clientWidth, h = document.body.clientHeight;
+  if (!fitEl || !w || !h) return;
+  var z = dpiScale() * zoomAdj;
+  if (w / z < MIN_W) z = w / MIN_W;
+  if (h / z < MIN_H) z = Math.min(z, h / MIN_H);
+  fitEl.style.zoom = z;
+  fitEl.style.width = Math.floor(w / z) + "px";
+  fitEl.style.height = Math.floor(h / z) + "px";
+  el("ZoomPct").innerHTML = Math.round(zoomAdj * 100) + "%";
+}
+
+function setZoom(v) {
+  v = Math.round(v * 10) / 10;
+  if (v < ZOOM_MIN) v = ZOOM_MIN;
+  if (v > ZOOM_MAX) v = ZOOM_MAX;
+  zoomAdj = v;
+  zoomReady = true;
+  el("ZoomAdj").value = v.toFixed(2);
+  fit();
+}
+el("ZoomIn").onclick = function () { setZoom(zoomAdj + ZOOM_STEP); };
+el("ZoomOut").onclick = function () { setZoom(zoomAdj - ZOOM_STEP); };
+
+// Assign: record the request, then press OK so Lua gets control back,
+// applies the numbers and shows a confirmation.
+el("AssignButton").onclick = function () {
+  if (el("AssignButton").disabled) return;
+  reportScreen(); reportWinSize();
+  el("Action").value = "assign";
+  el("AssignButton").value = "Assigning...";
+  var ok = el("ButtonOK");
+  if (ok && ok.click) ok.click();
+};
+
+// usable screen size and DPI, for sizing the next run's window
+function reportScreen() {
+  try {
+    el("Screen").value = screen.availWidth + "x" + screen.availHeight + "@" + dpiScale().toFixed(2);
+  } catch (e) {}
+}
+
+// client size now | client size at load; Lua turns this back into an outer size
+var loadW = 0, loadH = 0;
+function reportWinSize() {
+  try {
+    var w = document.body.clientWidth, h = document.body.clientHeight;
+    if (!w || !h) return;
+    if (!loadW) { loadW = w; loadH = h; }
+    el("WinSize").value = w + "x" + h + "|" + loadW + "x" + loadH;
+  } catch (e) {}
+}
+
+// Vectric injects field values after the page loads and tells nobody, so
+// poll: pick up the saved zoom once it arrives, refit when the window is
+// resized, and keep the report fields current.
+var lastW = 0, lastH = 0, ticks = 0;
+function tick() {
+  ticks++;
+  if (!zoomReady) {
+    var v = parseFloat(el("ZoomAdj").value);
+    if (!isNaN(v) && v > 0) { zoomAdj = v; zoomReady = true; lastW = 0; }
+    else if (ticks > 15) { zoomReady = true; el("ZoomAdj").value = "1.00"; }
+  }
+  var w = document.body.clientWidth, h = document.body.clientHeight;
+  if (w !== lastW || h !== lastH) { lastW = w; lastH = h; fit(); }
+  if (ticks > 2) { reportScreen(); reportWinSize(); }
+  var can = el("CanAssign").value;
+  if (can === "0") el("AssignButton").disabled = true;
+  else if (can === "1") el("AssignButton").disabled = false;
+}
+fit();
+reportWinSize();
+setInterval(tick, 200);
+</script>
+</body>
+</html>
